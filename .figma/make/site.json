@@ -1,0 +1,10 @@
+{
+  "description": "Explore Deoghar properties, compare listings, and connect with Shiv Construction for buying, selling, renting, or construction support.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}
