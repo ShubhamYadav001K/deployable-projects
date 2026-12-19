@@ -1,6 +1,5 @@
 'use client'
 import Image from 'next/image'
-import { Marketplace, PublicListings, SellerBanner } from './Marketplace'
 import { useEffect, useState } from 'react'
 import type { FormEvent, ReactNode } from 'react'
 
@@ -34,11 +33,11 @@ const address = 'Parmeshwar Dayal Road, Barmasiya, Deoghar, Jharkhand – 814112
 const phone = 'tel:+919304979927'
 const whatsapp = 'https://wa.me/919304979927?text=Hello%20Shiv%20Construction%2C%20I%27d%20like%20to%20make%20an%20enquiry.'
 const map = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`
-const nav = [['Home','/'],['About Us','/about'],['Properties','/properties'],['Our Services','/services'],['Contact Us','/contact'],['Pricing','/pricing']]
+const nav = [['Home','/'],['About Us','/about'],['Our Services','/services'],['Contact Us','/contact']]
 const properties = [
-  {id:'shiv-residency', title:'Shiv Residency', area:'1,280', location:'Barmasiya', type:'Apartment', beds:'3 BHK', price:48, image:'apartment', position:'50% 32%', description:'A thoughtfully laid out three-bedroom apartment in Barmasiya. Open living and dining areas connect to a private balcony, making everyday life feel a little more spacious.', amenities:['Private balcony','Lift access','Dedicated parking']},
-  {id:'the-heritage-villa', title:'The Heritage Villa', area:'2,450', location:'Jasidih', type:'Villa', beds:'4 BHK', price:95, image:'villa', position:'50% 43%', description:'An independent four-bedroom villa in Jasidih, with generous living areas and a landscaped garden. Large windows bring natural light into the home throughout the day.', amenities:['Private garden','Covered parking','Family lounge']},
-  {id:'city-centre-business-hub', title:'City Centre Business Hub', area:'1,650', location:'Tower Chowk', type:'Commercial', beds:'Open plan', price:72, image:'office', position:'50% 32%', description:'An open-plan commercial space near Tower Chowk. The flexible floor area can be configured for a professional office, studio or service-based business.', amenities:['Flexible layout','Lift access','Street frontage']},
+  {id:'shiv-residency', title:'Shiv Residency', area:'1,280', location:'Barmasiya', type:'Apartment', beds:'3 BHK', price:48, image:'apartment', position:'50% 32%'},
+  {id:'the-heritage-villa', title:'The Heritage Villa', area:'2,450', location:'Jasidih', type:'Villa', beds:'4 BHK', price:95, image:'villa', position:'50% 43%'},
+  {id:'city-centre-business-hub', title:'City Centre Business Hub', area:'1,650', location:'Tower Chowk', type:'Commercial', beds:'Open plan', price:72, image:'office', position:'50% 32%'},
 ]
 type Property = typeof properties[number]
 const services: [IconName,string,string][] = [
@@ -84,30 +83,10 @@ function Header({route}:{route:string}){
     <div className="bg-white"><div className={`${wrap} flex min-h-[72px] items-center justify-between gap-4 lg:min-h-[78px]`}>
       <Logo/>
       <nav aria-label="Main navigation" className="hidden items-center gap-4 xl:flex">{nav.map(([label,to])=><a key={to} href={`#${to}`} aria-current={active(to)?'page':undefined} className={`relative grid min-h-[78px] place-items-center text-sm font-semibold hover:text-[#795713] ${active(to)?"after:absolute after:inset-x-0 after:bottom-0 after:h-[3px] after:bg-gold":'text-muted'}`}>{label}</a>)}</nav>
-      <div className="flex items-center gap-2"><a href="#/account" className={`${outline} hidden sm:inline-flex`}>My Account</a><a href="#/post" className={`${gold} px-2.5 text-center sm:px-4`}>POST PROPERTY FREE</a><button type="button" aria-expanded={open} aria-controls="mobile-navigation" aria-label={open?'Close navigation':'Open navigation'} onClick={()=>setOpen(!open)} className="grid size-11 place-items-center rounded-md border border-line xl:hidden"><Icon name={open?'close':'menu'}/></button></div>
+      <button type="button" aria-expanded={open} aria-controls="mobile-navigation" aria-label={open?'Close navigation':'Open navigation'} onClick={()=>setOpen(!open)} className="grid size-11 place-items-center rounded-md border border-line xl:hidden"><Icon name={open?'close':'menu'}/></button>
     </div>
-    {open&&<nav id="mobile-navigation" aria-label="Mobile navigation" onKeyDown={e=>{if(e.key==='Escape'){setOpen(false);document.querySelector<HTMLButtonElement>('[aria-controls="mobile-navigation"]')?.focus()}}} className={`${wrap} grid gap-1 border-t border-line py-3 xl:hidden`}>{nav.map(([label,to])=><a key={to} href={`#${to}`} onClick={()=>setOpen(false)} aria-current={active(to)?'page':undefined} className={`flex min-h-11 items-center rounded-md px-3 text-sm font-semibold ${active(to)?'bg-mist':''}`}>{label}</a>)}<a href="#/account" onClick={()=>setOpen(false)} className={outline}>My Account / Sign In</a></nav>}</div>
+    {open&&<nav id="mobile-navigation" aria-label="Mobile navigation" onKeyDown={e=>{if(e.key==='Escape'){setOpen(false);document.querySelector<HTMLButtonElement>('[aria-controls="mobile-navigation"]')?.focus()}}} className={`${wrap} grid gap-1 border-t border-line py-3 xl:hidden`}>{nav.map(([label,to])=><a key={to} href={`#${to}`} onClick={()=>setOpen(false)} aria-current={active(to)?'page':undefined} className={`flex min-h-11 items-center rounded-md px-3 text-sm font-semibold ${active(to)?'bg-mist':''}`}>{label}</a>)}</nav>}</div>
   </header>
-}
-
-const filters: {name:string,label:string,icon:IconName,placeholder:string,options:string[][]}[] = [
-  {name:'type',label:'Property Type',icon:'home',placeholder:'Any property type',options:[['Apartment','Apartment'],['Villa','Villa'],['Commercial','Commercial']]},
-  {name:'location',label:'Location',icon:'pin',placeholder:'All locations',options:[['Barmasiya','Barmasiya'],['Jasidih','Jasidih'],['Tower Chowk','Tower Chowk']]},
-  {name:'budget',label:'Budget',icon:'wallet',placeholder:'Any budget',options:[['50','Up to ₹50 lakh'],['75','Up to ₹75 lakh'],['100','Up to ₹1 crore']]},
-]
-function Search({params=new URLSearchParams()}:{params?:URLSearchParams}){
-  function submit(e:FormEvent<HTMLFormElement>){
-    e.preventDefault()
-    const query=new URLSearchParams()
-    new FormData(e.currentTarget).forEach((value,key)=>{if(value)query.set(key,String(value))})
-    window.location.hash=`/properties${query.size?`?${query}`:''}`
-  }
-  return <form onSubmit={submit} aria-label="Search properties" className="grid gap-2 rounded-xl border border-line bg-white p-3.5 text-navy shadow-[0_12px_36px_#142b4a19] sm:grid-cols-[repeat(3,minmax(0,1fr))_auto] sm:items-center sm:gap-0 sm:p-4">
-    {filters.map(({name,label,icon,placeholder,options})=><label key={name} className="flex min-w-0 items-center gap-3 border-b border-line px-2 py-1 sm:border-r sm:border-b-0 sm:px-3 lg:px-5">
-      <span className="grid size-9 shrink-0 place-items-center rounded-md bg-[#faf4e6] text-[#795713]"><Icon name={icon} size={18}/></span><span className="min-w-0 flex-1"><span className="block text-sm font-semibold">{label}</span><span className="relative block"><select name={name} defaultValue={params.get(name)??''} className="min-h-11 w-full cursor-pointer appearance-none bg-white pr-5 text-sm text-muted"><option value="">{placeholder}</option>{options.map(([value,text])=><option key={value} value={value}>{text}</option>)}</select><Icon name="down" size={15} className="pointer-events-none absolute top-3.5 right-0 text-muted"/></span></span>
-    </label>)}
-    <button className={`${gold} sm:ml-3 lg:px-7`} type="submit"><Icon name="search" size={18}/>Search</button>
-  </form>
 }
 function Hero(){
   return <div className="relative">
@@ -118,24 +97,22 @@ function Hero(){
         <Eyebrow light>Real estate &amp; construction · Deoghar</Eyebrow>
         <h1 className="max-w-[680px] text-[clamp(2.15rem,5vw,4.15rem)] leading-[1.12] font-semibold tracking-[-.045em]">Find Your Dream Property With <span className="text-[#e4b95f]">Shiv Construction.</span></h1>
         <p className="mt-5 max-w-[520px] text-base leading-relaxed text-[#edf1f6] md:text-[18px]">Your Trusted Partner for Buying, Selling, Renting &amp; Construction.</p>
-        <div className="mt-8 flex flex-wrap gap-3"><a className={gold} href="#/properties">Explore Properties <Icon name="arrow" size={17}/></a><a className={`${btn} border border-white/70 text-white hover:bg-white hover:text-navy`} href="#/contact">Contact Us</a></div>
+        <div className="mt-8 flex flex-wrap gap-3"><a className={gold} href="#/services">Explore Our Services <Icon name="arrow" size={17}/></a><a className={`${btn} border border-white/70 text-white hover:bg-white hover:text-navy`} href="#/contact">Contact Us</a></div>
       </div>
     </section>
-    <div className={`${wrap} relative -mt-9 md:-mt-[47px]`}><Search/></div>
   </div>
 }
 function PropertyCard({item}:{item:Property}){
-  const detail=`#/properties/${item.id}`
   return <article className="group overflow-hidden rounded-xl border border-line bg-white shadow-[0_3px_14px_#142b4a0b] transition-shadow hover:shadow-[0_10px_28px_#142b4a23]">
-    <a href={detail} aria-label={`View ${item.title}`} className="relative block h-53 overflow-hidden"><Photo name={item.image} alt={`Illustration of ${item.title}`} className="h-full w-full transition-transform duration-500 group-hover:scale-105" position={item.position}/><span className="absolute top-3.5 left-3.5 rounded bg-white px-2.5 py-1.5 text-xs font-bold">{item.type}</span><span className="absolute top-3.5 right-3.5 rounded bg-navy px-2.5 py-1.5 text-xs font-semibold text-white">Demo listing</span></a>
-    <div className="p-5"><p className="font-heading text-lg font-semibold">₹{item.price} lakh</p><h3 className="mt-1 text-xl font-semibold"><a className="inline-flex min-h-11 items-center hover:underline" href={detail}>{item.title}</a></h3><p className="flex items-center gap-1.5 text-sm text-muted"><Icon name="pin" size={16}/>{item.location}, Deoghar</p>
+    <div className="relative h-53 overflow-hidden"><Photo name={item.image} alt={`Illustration of ${item.title}`} className="h-full w-full transition-transform duration-500 group-hover:scale-105" position={item.position}/><span className="absolute top-3.5 left-3.5 rounded bg-white px-2.5 py-1.5 text-xs font-bold">{item.type}</span><span className="absolute top-3.5 right-3.5 rounded bg-navy px-2.5 py-1.5 text-xs font-semibold text-white">Demo listing</span></div>
+    <div className="p-5"><p className="font-heading text-lg font-semibold">₹{item.price} lakh</p><h3 className="mt-1 text-xl font-semibold">{item.title}</h3><p className="flex items-center gap-1.5 text-sm text-muted"><Icon name="pin" size={16}/>{item.location}, Deoghar</p>
       <div className="my-4 flex flex-wrap gap-x-5 gap-y-2 border-y border-line py-3.5 text-sm text-muted"><span className="flex items-center gap-1.5"><Icon name={item.type==='Commercial'?'office':'bed'} size={17}/>{item.beds}</span><span className="flex items-center gap-1.5"><Icon name="area" size={16}/>{item.area} sq ft</span></div>
-      <div className="grid grid-cols-[1.3fr_1fr] gap-2"><a className={`${btn} bg-navy px-2 text-white hover:bg-[#21446d]`} href={detail}>View Details <Icon name="arrow" size={15}/></a><a className={`${outline} px-2`} href={`#/contact?property=${item.id}`}>Contact</a></div>
+      <a className={`${gold} w-full`} href={`#/contact?property=${item.id}`}>Ask About This Property <Icon name="arrow" size={15}/></a>
     </div>
   </article>
 }
 function Featured(){
-  return <section className={`${wrap} ${section}`}><div className="mb-8 flex flex-wrap items-end justify-between gap-5"><div><Eyebrow>Curated listings</Eyebrow><h2 className="text-3xl leading-tight font-semibold tracking-tight md:text-[40px]">Featured Properties</h2><p className="mt-2.5 text-sm leading-relaxed text-muted md:text-base">Explore a selection of sample homes and commercial spaces in Deoghar.</p></div><a className={outline} href="#/properties">View All Properties <Icon name="arrow" size={17}/></a></div><div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{properties.map(item=><PropertyCard key={item.id} item={item}/>)}</div></section>
+  return <section className={`${wrap} ${section}`}><div className="mb-8"><Eyebrow>Curated examples</Eyebrow><h2 className="text-3xl leading-tight font-semibold tracking-tight md:text-[40px]">Featured Properties</h2><p className="mt-2.5 text-sm leading-relaxed text-muted md:text-base">Explore a selection of sample homes and commercial spaces in Deoghar.</p></div><div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{properties.map(item=><PropertyCard key={item.id} item={item}/>)}</div></section>
 }
 function About({full=false}:{full?:boolean}){
   return <section className={`bg-mist ${section}`}><div className={`${wrap} grid items-center gap-9 md:grid-cols-2 lg:gap-17`}>
@@ -173,33 +150,23 @@ function Footer(){
 function Banner({tag,title,text}:{tag:string,title:string,text:string}){
   return <section className="bg-navy text-white"><div className={`${wrap} py-12 md:py-17`}><a className="mb-4 inline-flex min-h-11 items-center gap-2 text-sm text-[#e2e9f2] hover:text-gold" href="#/"><Icon name="left" size={16}/>Home</a><Eyebrow light>{tag}</Eyebrow><h1 className="text-4xl leading-tight font-semibold tracking-tight md:text-[58px]">{title}</h1><p className="mt-3 max-w-2xl leading-relaxed text-[#e2e9f2]">{text}</p></div></section>
 }
-function Listings({params}:{params:URLSearchParams}){
-  const items=properties.filter(item=>(!params.get('type')||params.get('type')===item.type)&&(!params.get('location')||params.get('location')===item.location)&&(!params.get('budget')||item.price<=Number(params.get('budget'))))
-  return <><Banner tag="Property collection" title="Properties in Deoghar" text="Browse demo listings for homes and commercial spaces. Prices, images and details are illustrative."/><section className={`${wrap} py-9 md:py-14`}><Search key={params.toString()} params={params}/><div className="my-5 flex flex-wrap items-center justify-between gap-2"><p aria-live="polite" className="text-sm font-semibold">{items.length} {items.length===1?'property':'properties'} found</p>{params.size>0&&<a href="#/properties" className="inline-flex min-h-11 items-center text-sm font-semibold underline">Clear filters</a>}</div>{items.length?<div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{items.map(item=><PropertyCard key={item.id} item={item}/>)}</div>:<div className="rounded-xl bg-mist p-8"><h2 className="text-xl font-semibold">No properties match your search</h2><p className="mt-2 text-sm text-muted">Try widening your budget or choosing a different neighbourhood.</p><a href="#/properties" className={`${outline} mt-4`}>Show all properties</a></div>}</section></>
-}
-function Details({item}:{item:Property}){
-  return <section className={`${wrap} py-8 md:py-13`}><a href="#/properties" className="mb-5 inline-flex min-h-11 items-center gap-2 text-sm font-semibold hover:underline"><Icon name="left" size={17}/>All Properties</a><div className="grid items-start gap-7 lg:grid-cols-[1.6fr_1fr]"><div><Photo key={item.id} name={item.image} alt={`Illustration of ${item.title}`} position={item.position} className="h-70 w-full rounded-xl md:h-[470px]"/><h2 className="mt-7 text-2xl font-semibold">About this property</h2><p className="mt-3 leading-relaxed text-muted">{item.description}</p><ul className="mt-4 flex flex-wrap gap-3">{item.amenities.map(a=><li key={a} className="rounded-md bg-mist px-3 py-2 text-sm">{a}</li>)}</ul></div><aside className="row-start-1 rounded-xl border border-line bg-mist p-6 lg:col-start-2"><p className="mb-3 inline-block rounded bg-navy px-3 py-1 text-xs font-semibold text-white">Demo listing</p><h1 className="text-3xl leading-tight font-semibold tracking-tight md:text-4xl">{item.title}</h1><p className="mt-3 flex items-center gap-2 text-sm text-muted"><Icon name="pin" size={17}/>{item.location}, Deoghar</p><p className="mt-5 font-heading text-2xl font-semibold">₹{item.price} lakh</p><div className="my-4 flex flex-wrap gap-3 border-y border-line py-4 text-sm text-muted"><span>{item.type}</span><span>{item.beds}</span><span>{item.area} sq ft</span></div><p className="mb-4 text-sm leading-relaxed text-muted">This is a sample listing. The price, images and property details do not represent a confirmed offer.</p><a className={gold} href={`#/contact?property=${item.id}`}>Enquire About This Property <Icon name="arrow" size={17}/></a></aside></div></section>
-}
 const readRoute=()=>window.location.hash.replace(/^#/,'')||'/'
 export default function App(){
   const [route,setRoute]=useState('/')
   useEffect(()=>{const update=()=>setRoute(readRoute());update();window.addEventListener('hashchange',update);return()=>window.removeEventListener('hashchange',update)},[])
   const [page,query]=route.split('?')
   const params=new URLSearchParams(query)
-  const item=properties.find(p=>page===`/properties/${p.id}`)
   useEffect(()=>{
-    const title=item?.title??nav.find(([,path])=>path===page)?.[0]??'Marketplace'
+    const title=nav.find(([,path])=>path===page)?.[0]??'Page not found'
     document.title=page==='/'?'Shiv Construction | Real Estate & Construction in Deoghar':`${title??'Page not found'} | Shiv Construction`
     window.scrollTo({top:0,behavior:'instant'})
     if(route===readRoute()&&document.activeElement!==document.body)document.getElementById('main')?.focus({preventScroll:true})
-  },[route,page,item])
+  },[route,page])
   return <><a href="#main" onClick={e=>{e.preventDefault();document.getElementById('main')?.focus()}} className="sr-only z-50 bg-white px-4 py-3 focus:not-sr-only focus:fixed focus:top-2 focus:left-2">Skip to content</a><Header key={page} route={page}/><main id="main" tabIndex={-1} className="outline-none">
-    {page==='/'?<><Hero/><SellerBanner/><PublicListings featured/><Featured/><About/><Cards/><Cards why/><CTA/><Contact/></>:
+    {page==='/'?<><Hero/><Featured/><About/><Cards/><Cards why/><CTA/><Contact/></>:
       page==='/about'?<><Banner tag="About us" title="Building Trust, Creating Futures." text="Your local real estate and construction partner in Deoghar, Jharkhand."/><About full/><Cards why/><CTA/></>:
       page==='/services'?<><Banner tag="Our services" title="Property and construction services" text="From finding the right address to building from the ground up, we help you make informed decisions."/><Cards full/><CTA/></>:
-      page==='/properties'?<><PublicListings key={route} initial={params}/><Listings params={params}/><CTA/></>:
-      item?<Details item={item}/>: ['/post','/submitted','/login','/register','/forgot','/pricing'].includes(page)||page.startsWith('/account')||page.startsWith('/listing/')?<Marketplace key={route} page={page} params={params}/>:
       page==='/contact'?<><Banner tag="Get in touch" title="Contact Shiv Construction" text="Speak with our team about buying, selling, renting or building in Deoghar."/><Contact key={route} params={params}/></>:
-      <><Banner tag="Page not found" title="That page isn’t here." text="Use the navigation to get back on track."/><div className={`${wrap} py-10`}><a href="#/properties" className={gold}>Explore Properties <Icon name="arrow" size={17}/></a></div></>}
+      <><Banner tag="Page not found" title="That page isn’t here." text="Use the navigation to get back on track."/><div className={`${wrap} py-10`}><a href="#/" className={gold}>Back to Home <Icon name="arrow" size={17}/></a></div></>}
   </main><Footer/></>
 }
