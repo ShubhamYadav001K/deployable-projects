@@ -1,7 +1,16 @@
 'use client'
 import Image from 'next/image'
-import { useEffect, useState } from 'react'
+import Link from 'next/link'
+import { usePathname } from 'next/navigation'
+import { useState } from 'react'
 import type { FormEvent, ReactNode } from 'react'
+import { properties } from '@/lib/properties'
+import type { Property } from '@/lib/properties'
+import {
+  BUSINESS_ADDRESS_DISPLAY,
+  BUSINESS_PHONE_DISPLAY,
+  BUSINESS_PHONE_LINK,
+} from '@/lib/site'
 
 const paths = {
   pin:'M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z M15 10a3 3 0 1 0-6 0 3 3 0 0 0 6 0Z',
@@ -29,17 +38,15 @@ function Icon({name, size=20, className=''}:{name:IconName,size?:number,classNam
   return <svg aria-hidden="true" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" className={`shrink-0 ${className}`}><path d={paths[name]}/></svg>
 }
 
-const address = 'Parmeshwar Dayal Road, Barmasiya, Deoghar, Jharkhand – 814112'
-const phone = 'tel:+919304979927'
 const whatsapp = 'https://wa.me/919304979927?text=Hello%20Shiv%20Construction%2C%20I%27d%20like%20to%20make%20an%20enquiry.'
-const map = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`
-const nav = [['Home','/'],['About Us','/about'],['Our Services','/services'],['Contact Us','/contact']]
-const properties = [
-  {id:'shiv-residency', title:'Shiv Residency', area:'1,280', location:'Barmasiya', type:'Apartment', beds:'3 BHK', price:48, image:'apartment', position:'50% 32%'},
-  {id:'the-heritage-villa', title:'The Heritage Villa', area:'2,450', location:'Jasidih', type:'Villa', beds:'4 BHK', price:95, image:'villa', position:'50% 43%'},
-  {id:'city-centre-business-hub', title:'City Centre Business Hub', area:'1,650', location:'Tower Chowk', type:'Commercial', beds:'Open plan', price:72, image:'office', position:'50% 32%'},
+const map = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(BUSINESS_ADDRESS_DISPLAY)}`
+const nav = [
+  ['Home', '/'],
+  ['About Us', '/about'],
+  ['Properties', '/properties'],
+  ['Our Services', '/services'],
+  ['Contact Us', '/contact'],
 ]
-type Property = typeof properties[number]
 const services: [IconName,string,string][] = [
   ['home','Residential Property','Find the right apartment, villa or family home for the way you want to live.'],
   ['office','Commercial Property','Explore well-located office, retail and business spaces across Deoghar.'],
@@ -70,22 +77,22 @@ function Photo({name, alt, className='', position='center'}:{name:string,alt:str
     : <Image width={name==='hero'?1536:name==='about'?1280:512} height={name==='hero'?864:name==='about'?960:734} sizes={name==='hero'?'100vw':name==='about'?'(max-width: 768px) 100vw, 50vw':'(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw'} priority={name==='hero'} src={`/images/${name}.webp`} alt={alt} onError={()=>setFailed(true)} className={`object-cover ${className}`} style={{objectPosition:position}}/>
 }
 function Logo(){
-  return <a href="#/" className="inline-flex min-h-12 items-center gap-2.5" aria-label="Shiv Construction home"><svg aria-hidden="true" width="38" height="39" viewBox="0 0 40 42" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" className="text-gold"><path d="M3 37h34M7 37V19l9-5v23m0-23V9l10-5v33m0-22 7 4v18M11 23v3m0 4v3m10-20v4m0 4v4m0 4v4m9-11v4m0 4v3"/></svg><span className="font-heading leading-tight"><span className="block text-[24px] font-bold tracking-[.15em]">SHIV</span><span className="block text-xs font-semibold tracking-[.14em]">CONSTRUCTION</span></span></a>
+  return <Link href="/" className="inline-flex min-h-12 items-center gap-2.5" aria-label="Shiv Construction home"><svg aria-hidden="true" width="38" height="39" viewBox="0 0 40 42" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" className="text-gold"><path d="M3 37h34M7 37V19l9-5v23m0-23V9l10-5v33m0-22 7 4v18M11 23v3m0 4v3m10-20v4m0 4v4m0 4v4m9-11v4m0 4v3"/></svg><span className="font-heading leading-tight"><span className="block text-[24px] font-bold tracking-[.15em]">SHIV</span><span className="block text-xs font-semibold tracking-[.14em]">CONSTRUCTION</span></span></Link>
 }
 function Eyebrow({children,light=false}:{children:ReactNode,light?:boolean}){
   return <p className={`mb-3.5 flex items-center gap-2.5 text-sm font-semibold tracking-[.13em] uppercase ${light?'text-[#f2cf83]':'text-[#795713]'}`}><span className="h-px w-6 bg-gold"/>{children}</p>
 }
 function Header({route}:{route:string}){
   const [open,setOpen]=useState(false)
-  const active=(to:string)=>to==='/'?route==='/':route.startsWith(to)
+  const active=(to:string)=>to==='/'?route==='/':route===to||route.startsWith(`${to}/`)
   return <header className="sticky top-0 z-30 shadow-[0_2px_10px_#142b4a12]">
-    <div className="bg-navy text-white"><div className={`${wrap} flex min-h-10 flex-wrap items-center justify-between gap-x-4 text-sm`}><span className="py-2"><strong className="text-[#f2cf83]">Dinesh Kumar</strong> <span className="text-[#edf1f6]">· Managing Director / Owner</span></span><a href={phone} className="hidden min-h-11 items-center gap-2 hover:text-gold sm:flex"><Icon name="phone" size={15} className="text-gold"/>+91 93049 79927</a></div></div>
+    <div className="bg-navy text-white"><div className={`${wrap} flex min-h-10 flex-wrap items-center justify-between gap-x-4 text-sm`}><span className="py-2"><strong className="text-[#f2cf83]">Dinesh Kumar</strong> <span className="text-[#edf1f6]">· Managing Director / Owner</span></span><a href={BUSINESS_PHONE_LINK} className="hidden min-h-11 items-center gap-2 hover:text-gold sm:flex"><Icon name="phone" size={15} className="text-gold"/>{BUSINESS_PHONE_DISPLAY}</a></div></div>
     <div className="bg-white"><div className={`${wrap} flex min-h-[72px] items-center justify-between gap-4 lg:min-h-[78px]`}>
       <Logo/>
-      <nav aria-label="Main navigation" className="hidden items-center gap-4 xl:flex">{nav.map(([label,to])=><a key={to} href={`#${to}`} aria-current={active(to)?'page':undefined} className={`relative grid min-h-[78px] place-items-center text-sm font-semibold hover:text-[#795713] ${active(to)?"after:absolute after:inset-x-0 after:bottom-0 after:h-[3px] after:bg-gold":'text-muted'}`}>{label}</a>)}</nav>
+      <nav aria-label="Main navigation" className="hidden items-center gap-4 xl:flex">{nav.map(([label,to])=><Link key={to} href={to} aria-current={active(to)?'page':undefined} className={`relative grid min-h-[78px] place-items-center text-sm font-semibold hover:text-[#795713] ${active(to)?"after:absolute after:inset-x-0 after:bottom-0 after:h-[3px] after:bg-gold":'text-muted'}`}>{label}</Link>)}</nav>
       <button type="button" aria-expanded={open} aria-controls="mobile-navigation" aria-label={open?'Close navigation':'Open navigation'} onClick={()=>setOpen(!open)} className="grid size-11 place-items-center rounded-md border border-line xl:hidden"><Icon name={open?'close':'menu'}/></button>
     </div>
-    {open&&<nav id="mobile-navigation" aria-label="Mobile navigation" onKeyDown={e=>{if(e.key==='Escape'){setOpen(false);document.querySelector<HTMLButtonElement>('[aria-controls="mobile-navigation"]')?.focus()}}} className={`${wrap} grid gap-1 border-t border-line py-3 xl:hidden`}>{nav.map(([label,to])=><a key={to} href={`#${to}`} onClick={()=>setOpen(false)} aria-current={active(to)?'page':undefined} className={`flex min-h-11 items-center rounded-md px-3 text-sm font-semibold ${active(to)?'bg-mist':''}`}>{label}</a>)}</nav>}</div>
+    {open&&<nav id="mobile-navigation" aria-label="Mobile navigation" onKeyDown={e=>{if(e.key==='Escape'){setOpen(false);document.querySelector<HTMLButtonElement>('[aria-controls="mobile-navigation"]')?.focus()}}} className={`${wrap} grid gap-1 border-t border-line py-3 xl:hidden`}>{nav.map(([label,to])=><Link key={to} href={to} onClick={()=>setOpen(false)} aria-current={active(to)?'page':undefined} className={`flex min-h-11 items-center rounded-md px-3 text-sm font-semibold ${active(to)?'bg-mist':''}`}>{label}</Link>)}</nav>}</div>
   </header>
 }
 function Hero(){
@@ -97,37 +104,37 @@ function Hero(){
         <Eyebrow light>Real estate &amp; construction · Deoghar</Eyebrow>
         <h1 className="max-w-[680px] text-[clamp(2.15rem,5vw,4.15rem)] leading-[1.12] font-semibold tracking-[-.045em]">Find Your Dream Property With <span className="text-[#e4b95f]">Shiv Construction.</span></h1>
         <p className="mt-5 max-w-[520px] text-base leading-relaxed text-[#edf1f6] md:text-[18px]">Your Trusted Partner for Buying, Selling, Renting &amp; Construction.</p>
-        <div className="mt-8 flex flex-wrap gap-3"><a className={gold} href="#/services">Explore Our Services <Icon name="arrow" size={17}/></a><a className={`${btn} border border-white/70 text-white hover:bg-white hover:text-navy`} href="#/contact">Contact Us</a></div>
+        <div className="mt-8 flex flex-wrap gap-3"><Link className={gold} href="/services">Explore Our Services <Icon name="arrow" size={17}/></Link><Link className={`${btn} border border-white/70 text-white hover:bg-white hover:text-navy`} href="/contact">Contact Us</Link></div>
       </div>
     </section>
   </div>
 }
 function PropertyCard({item}:{item:Property}){
   return <article className="group overflow-hidden rounded-xl border border-line bg-white shadow-[0_3px_14px_#142b4a0b] transition-shadow hover:shadow-[0_10px_28px_#142b4a23]">
-    <div className="relative h-53 overflow-hidden"><Photo name={item.image} alt={`Illustration of ${item.title}`} className="h-full w-full transition-transform duration-500 group-hover:scale-105" position={item.position}/><span className="absolute top-3.5 left-3.5 rounded bg-white px-2.5 py-1.5 text-xs font-bold">{item.type}</span><span className="absolute top-3.5 right-3.5 rounded bg-navy px-2.5 py-1.5 text-xs font-semibold text-white">Demo listing</span></div>
+    <Link href={`/properties/${item.id}`} aria-label={`View ${item.title}`} className="relative block h-53 overflow-hidden"><Photo name={item.image} alt={`Illustration of ${item.title}`} className="h-full w-full transition-transform duration-500 group-hover:scale-105" position={item.position}/><span className="absolute top-3.5 left-3.5 rounded bg-white px-2.5 py-1.5 text-xs font-bold">{item.type}</span><span className="absolute top-3.5 right-3.5 rounded bg-navy px-2.5 py-1.5 text-xs font-semibold text-white">Demo listing</span></Link>
     <div className="p-5"><p className="font-heading text-lg font-semibold">₹{item.price} lakh</p><h3 className="mt-1 text-xl font-semibold">{item.title}</h3><p className="flex items-center gap-1.5 text-sm text-muted"><Icon name="pin" size={16}/>{item.location}, Deoghar</p>
       <div className="my-4 flex flex-wrap gap-x-5 gap-y-2 border-y border-line py-3.5 text-sm text-muted"><span className="flex items-center gap-1.5"><Icon name={item.type==='Commercial'?'office':'bed'} size={17}/>{item.beds}</span><span className="flex items-center gap-1.5"><Icon name="area" size={16}/>{item.area} sq ft</span></div>
-      <a className={`${gold} w-full`} href={`#/contact?property=${item.id}`}>Ask About This Property <Icon name="arrow" size={15}/></a>
+      <div className="grid gap-2 sm:grid-cols-2"><Link className={`${outline} px-2`} href={`/properties/${item.id}`}>View Details</Link><Link className={`${gold} px-2`} href={`/contact?property=${item.id}`}>Enquire <Icon name="arrow" size={15}/></Link></div>
     </div>
   </article>
 }
 function Featured(){
-  return <section className={`${wrap} ${section}`}><div className="mb-8"><Eyebrow>Curated examples</Eyebrow><h2 className="text-3xl leading-tight font-semibold tracking-tight md:text-[40px]">Featured Properties</h2><p className="mt-2.5 text-sm leading-relaxed text-muted md:text-base">Explore a selection of sample homes and commercial spaces in Deoghar.</p></div><div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{properties.map(item=><PropertyCard key={item.id} item={item}/>)}</div></section>
+  return <section className={`${wrap} ${section}`}><div className="mb-8 flex flex-wrap items-end justify-between gap-4"><div><Eyebrow>Curated examples</Eyebrow><h2 className="text-3xl leading-tight font-semibold tracking-tight md:text-[40px]">Featured Properties</h2><p className="mt-2.5 text-sm leading-relaxed text-muted md:text-base">Explore a selection of sample homes and commercial spaces in Deoghar.</p></div><Link className={outline} href="/properties">Browse All Properties <Icon name="arrow" size={17}/></Link></div><div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{properties.map(item=><PropertyCard key={item.id} item={item}/>)}</div></section>
 }
 function About({full=false}:{full?:boolean}){
   return <section className={`bg-mist ${section}`}><div className={`${wrap} grid items-center gap-9 md:grid-cols-2 lg:gap-17`}>
     <div className="relative"><Photo name="about" alt="Modern apartment building with planted balconies" className="h-76 w-full rounded-xl md:h-[430px]"/><span className="absolute right-4 bottom-4 rounded-md bg-navy px-4 py-3 text-sm font-semibold text-white">Rooted in Deoghar</span></div>
-    <div><Eyebrow>About Shiv Construction</Eyebrow><h2 className="text-3xl font-semibold tracking-tight md:text-[40px] md:leading-tight">Building Trust, One Property at a Time.</h2><p className="mt-4 leading-relaxed text-muted">Shiv Construction helps people across Deoghar buy, sell, rent and build. We pair local real estate experience with practical construction know-how, so you can weigh your options and understand what comes next.</p>{full&&<p className="mt-3 leading-relaxed text-muted">From choosing a neighbourhood to discussing your build, we take the time to understand your goals and talk through the details that matter.</p>}<ul className="my-6 grid gap-3 min-[480px]:grid-cols-2">{['Local experience','Transparent dealings','Quality workmanship','Customer-first service'].map(text=><li key={text} className="flex items-center gap-2 text-sm font-medium"><Icon name="check" size={18} className="text-[#795713]"/>{text}</li>)}</ul><a className={gold} href={full?'#/contact':'#/about'}>{full?'Meet Our Team':'More About Us'} <Icon name="arrow" size={17}/></a></div>
+    <div><Eyebrow>About Shiv Construction</Eyebrow><h2 className="text-3xl font-semibold tracking-tight md:text-[40px] md:leading-tight">Building Trust, One Property at a Time.</h2><p className="mt-4 leading-relaxed text-muted">Shiv Construction helps people across Deoghar buy, sell, rent and build. We pair local real estate experience with practical construction know-how, so you can weigh your options and understand what comes next.</p>{full&&<p className="mt-3 leading-relaxed text-muted">From choosing a neighbourhood to discussing your build, we take the time to understand your goals and talk through the details that matter.</p>}<ul className="my-6 grid gap-3 min-[480px]:grid-cols-2">{['Local experience','Transparent dealings','Quality workmanship','Customer-first service'].map(text=><li key={text} className="flex items-center gap-2 text-sm font-medium"><Icon name="check" size={18} className="text-[#795713]"/>{text}</li>)}</ul><Link className={gold} href={full?'/contact':'/about'}>{full?'Meet Our Team':'More About Us'} <Icon name="arrow" size={17}/></Link></div>
   </div></section>
 }
 function Cards({why=false, full=false}:{why?:boolean,full?:boolean}){
-  return <section className={`${section} ${why?'bg-mist':''}`}><div className={wrap}><div className="mx-auto mb-9 max-w-2xl text-center"><div className="flex justify-center"><Eyebrow>{why?'The Shiv difference':'What we do'}</Eyebrow></div><h2 className="text-3xl leading-tight font-semibold tracking-tight md:text-[40px]">{why?'Why Choose Us?':'Our Services'}</h2><p className="mt-2.5 text-sm leading-relaxed text-muted md:text-base">{why?'Local knowledge and clear advice, from the first conversation to the final decision.':'Property and construction support for every step of your plans.'}</p></div><div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{(why?reasons:services).map(([icon,title,text])=><article key={title} className="rounded-xl border border-line bg-white p-6 transition-shadow hover:shadow-lg"><span className="mb-4 grid size-11 place-items-center rounded-lg bg-[#faf4e6] text-[#795713]"><Icon name={icon} size={22}/></span><h3 className="text-lg font-semibold">{title}</h3><p className="mt-2 text-sm leading-relaxed text-muted">{text}</p>{!why&&full&&<a href={`#/contact?service=${encodeURIComponent(title)}`} className="mt-2 inline-flex min-h-11 items-center gap-2 text-sm font-semibold hover:underline">Ask about this service <Icon name="arrow" size={16}/></a>}</article>)}</div>{!why&&!full&&<div className="mt-7 text-center"><a href="#/services" className={outline}>Explore All Services <Icon name="arrow" size={17}/></a></div>}</div></section>
+  return <section className={`${section} ${why?'bg-mist':''}`}><div className={wrap}><div className="mx-auto mb-9 max-w-2xl text-center"><div className="flex justify-center"><Eyebrow>{why?'The Shiv difference':'What we do'}</Eyebrow></div><h2 className="text-3xl leading-tight font-semibold tracking-tight md:text-[40px]">{why?'Why Choose Us?':'Our Services'}</h2><p className="mt-2.5 text-sm leading-relaxed text-muted md:text-base">{why?'Local knowledge and clear advice, from the first conversation to the final decision.':'Property and construction support for every step of your plans.'}</p></div><div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{(why?reasons:services).map(([icon,title,text])=><article key={title} className="rounded-xl border border-line bg-white p-6 transition-shadow hover:shadow-lg"><span className="mb-4 grid size-11 place-items-center rounded-lg bg-[#faf4e6] text-[#795713]"><Icon name={icon} size={22}/></span><h3 className="text-lg font-semibold">{title}</h3><p className="mt-2 text-sm leading-relaxed text-muted">{text}</p>{!why&&full&&<Link href={`/contact?service=${encodeURIComponent(title)}`} className="mt-2 inline-flex min-h-11 items-center gap-2 text-sm font-semibold hover:underline">Ask about this service <Icon name="arrow" size={16}/></Link>}</article>)}</div>{!why&&!full&&<div className="mt-7 text-center"><Link href="/services" className={outline}>Explore All Services <Icon name="arrow" size={17}/></Link></div>}</div></section>
 }
 function CTA(){
-  return <section className="bg-navy text-white"><div className={`${wrap} flex flex-wrap items-center justify-between gap-6 py-12 md:py-16`}><div><Eyebrow light>Let’s get started</Eyebrow><h2 className="max-w-[770px] text-3xl leading-tight font-semibold tracking-tight md:text-[38px]">Looking to Buy, Sell or Build Your Dream Property?</h2><p className="mt-3 text-[#e2e9f2]">Let Shiv Construction help you find the perfect solution.</p></div><a className={gold} href="#/contact">Talk to Our Team <Icon name="arrow" size={17}/></a></div></section>
+  return <section className="bg-navy text-white"><div className={`${wrap} flex flex-wrap items-center justify-between gap-6 py-12 md:py-16`}><div><Eyebrow light>Let’s get started</Eyebrow><h2 className="max-w-[770px] text-3xl leading-tight font-semibold tracking-tight md:text-[38px]">Looking to Buy, Sell or Build Your Dream Property?</h2><p className="mt-3 text-[#e2e9f2]">Let Shiv Construction help you find the perfect solution.</p></div><Link className={gold} href="/contact">Talk to Our Team <Icon name="arrow" size={17}/></Link></div></section>
 }
-function Contact({params=new URLSearchParams()}:{params?:URLSearchParams}){
-  const selected=properties.find(item=>item.id===params.get('property'))?.title??params.get('service')
+function Contact({propertyId,service}:{propertyId?:string,service?:string}){
+  const selected=properties.find(item=>item.id===propertyId)?.title??service
   const [review,setReview]=useState('')
   function submit(e:FormEvent<HTMLFormElement>){
     e.preventDefault()
@@ -135,7 +142,7 @@ function Contact({params=new URLSearchParams()}:{params?:URLSearchParams}){
     setReview(`Hello Shiv Construction, my name is ${data.get('name')}.\nPhone: ${data.get('phone')}\nEmail: ${data.get('email')}\n${data.get('message')}`)
   }
   return <section id="contact" className={`${wrap} ${section} grid scroll-mt-32 items-start gap-10 lg:grid-cols-[.9fr_1.1fr] lg:gap-17`}>
-    <div><Eyebrow>Contact us</Eyebrow><h2 className="text-3xl leading-tight font-semibold tracking-tight md:text-[40px]">Let’s talk about your plans.</h2><p className="mt-3 leading-relaxed text-muted">Have a property in mind or want to discuss a build? Get in touch with our Deoghar team.</p><div className="my-5 space-y-2"><a href={phone} className="flex min-h-11 items-center gap-3 font-semibold hover:underline"><Icon name="phone"/>+91 93049 79927</a><div className="flex gap-3 text-sm leading-relaxed text-muted"><Icon name="pin" className="text-navy"/><address className="not-italic">{address}</address></div></div>
+    <div><Eyebrow>Contact us</Eyebrow><h2 className="text-3xl leading-tight font-semibold tracking-tight md:text-[40px]">Let’s talk about your plans.</h2><p className="mt-3 leading-relaxed text-muted">Have a property in mind or want to discuss a build? Get in touch with our Deoghar team.</p><div className="my-5 space-y-2"><a href={BUSINESS_PHONE_LINK} className="flex min-h-11 items-center gap-3 font-semibold hover:underline"><Icon name="phone"/>{BUSINESS_PHONE_DISPLAY}</a><div className="flex gap-3 text-sm leading-relaxed text-muted"><Icon name="pin" className="text-navy"/><address className="not-italic">{BUSINESS_ADDRESS_DISPLAY}</address></div></div>
     <a href={map} target="_blank" rel="noreferrer" className="relative isolate grid min-h-42 place-items-center overflow-hidden rounded-xl border border-line bg-mist px-3 text-center text-sm font-semibold hover:underline"><svg aria-hidden="true" className="absolute inset-0 -z-10 h-full w-full" viewBox="0 0 400 160" preserveAspectRatio="xMidYMid slice"><path fill="none" stroke="#dbe4ed" strokeWidth="10" d="M-20 140 210 55 420 100M20-20l140 210M260-20l40 200M-10 40l235 35 175-72"/><path fill="none" stroke="#fff" strokeWidth="4" d="M-20 140 210 55 420 100M20-20l140 210M260-20l40 200M-10 40l235 35 175-72"/></svg><span className="flex flex-col items-center gap-2 rounded-md bg-white px-4 py-3 shadow-sm"><Icon name="pin" className="text-[#795713]"/>Open in Google Maps</span></a>
     <a href={whatsapp} target="_blank" rel="noreferrer" className={`${outline} mt-4`}><Icon name="chat" size={18}/>Chat on WhatsApp</a></div>
     <form onSubmit={submit} onChange={()=>setReview('')} className="grid gap-4 rounded-xl border border-line bg-mist p-5 sm:p-8"><h3 className="text-xl font-semibold">Make an enquiry</h3><p className="text-sm leading-relaxed text-muted">Prepare your message here, then send it through WhatsApp.</p><div className="grid gap-4 sm:grid-cols-2">
@@ -145,28 +152,30 @@ function Contact({params=new URLSearchParams()}:{params?:URLSearchParams}){
   </section>
 }
 function Footer(){
-  return <footer className="bg-[#0c1e35] text-white"><div className={`${wrap} grid gap-8 py-11 sm:grid-cols-2 lg:grid-cols-[1.3fr_.7fr_1fr_1fr]`}><div><Logo/><p className="mt-4 max-w-65 text-sm leading-relaxed text-[#d8e2ef]">Building Trust, Creating Futures. Your local partner for property and construction in Deoghar.</p><div className="mt-4 flex gap-2">{([['facebook','Facebook','https://www.facebook.com/search/top?q=Shiv%20Construction%20Deoghar'],['instagram','Instagram search','https://www.instagram.com/explore/search/keyword/?q=Shiv%20Construction%20Deoghar'],['chat','WhatsApp',whatsapp]] as [IconName,string,string][]).map(([icon,label,to])=><a key={label} href={to} aria-label={label==='Facebook'?'Search Facebook for Shiv Construction':label} target="_blank" rel="noreferrer" className="grid size-11 place-items-center rounded-md border border-[#50647b] hover:text-gold"><Icon name={icon} size={18}/></a>)}</div></div><div><h2 className="mb-2 font-semibold">Quick Links</h2>{nav.map(([label,to])=><a key={to} href={`#${to}`} className="flex min-h-11 items-center text-sm text-[#d8e2ef] hover:text-gold">{label}</a>)}</div><div><h2 className="mb-2 font-semibold">Services</h2>{services.map(([,label])=><a key={label} href={`#/contact?service=${encodeURIComponent(label)}`} className="flex min-h-11 items-center text-sm text-[#d8e2ef] hover:text-gold">{label}</a>)}</div><div><h2 className="mb-2 font-semibold">Contact Details</h2><a className="flex min-h-11 items-center gap-2 text-sm hover:text-gold" href={phone}><Icon name="phone" size={16}/>+91 93049 79927</a><address className="mt-2 flex gap-2 text-sm leading-relaxed text-[#d8e2ef] not-italic"><Icon name="pin" size={16}/>{address}</address></div></div><div className="border-t border-[#50647b]"><p className={`${wrap} py-5 text-sm text-[#d8e2ef]`}>© 2026 Shiv Construction. All Rights Reserved.</p></div></footer>
+  return <footer className="bg-[#0c1e35] text-white"><div className={`${wrap} grid gap-8 py-11 sm:grid-cols-2 lg:grid-cols-[1.3fr_.7fr_1fr_1fr]`}><div><Logo/><p className="mt-4 max-w-65 text-sm leading-relaxed text-[#d8e2ef]">Building Trust, Creating Futures. Your local partner for property and construction in Deoghar.</p><div className="mt-4 flex gap-2">{([['facebook','Facebook','https://www.facebook.com/search/top?q=Shiv%20Construction%20Deoghar'],['instagram','Instagram search','https://www.instagram.com/explore/search/keyword/?q=Shiv%20Construction%20Deoghar'],['chat','WhatsApp',whatsapp]] as [IconName,string,string][]).map(([icon,label,to])=><a key={label} href={to} aria-label={label==='Facebook'?'Search Facebook for Shiv Construction':label} target="_blank" rel="noreferrer" className="grid size-11 place-items-center rounded-md border border-[#50647b] hover:text-gold"><Icon name={icon} size={18}/></a>)}</div></div><div><h2 className="mb-2 font-semibold">Quick Links</h2>{nav.map(([label,to])=><Link key={to} href={to} className="flex min-h-11 items-center text-sm text-[#d8e2ef] hover:text-gold">{label}</Link>)}</div><div><h2 className="mb-2 font-semibold">Services</h2>{services.map(([,label])=><Link key={label} href={`/contact?service=${encodeURIComponent(label)}`} className="flex min-h-11 items-center text-sm text-[#d8e2ef] hover:text-gold">{label}</Link>)}</div><div><h2 className="mb-2 font-semibold">Contact Details</h2><a className="flex min-h-11 items-center gap-2 text-sm hover:text-gold" href={BUSINESS_PHONE_LINK}><Icon name="phone" size={16}/>{BUSINESS_PHONE_DISPLAY}</a><address className="mt-2 flex gap-2 text-sm leading-relaxed text-[#d8e2ef] not-italic"><Icon name="pin" size={16}/>{BUSINESS_ADDRESS_DISPLAY}</address></div></div><div className="border-t border-[#50647b]"><p className={`${wrap} py-5 text-sm text-[#d8e2ef]`}>© 2026 Shiv Construction. All Rights Reserved.</p></div></footer>
 }
 function Banner({tag,title,text}:{tag:string,title:string,text:string}){
-  return <section className="bg-navy text-white"><div className={`${wrap} py-12 md:py-17`}><a className="mb-4 inline-flex min-h-11 items-center gap-2 text-sm text-[#e2e9f2] hover:text-gold" href="#/"><Icon name="left" size={16}/>Home</a><Eyebrow light>{tag}</Eyebrow><h1 className="text-4xl leading-tight font-semibold tracking-tight md:text-[58px]">{title}</h1><p className="mt-3 max-w-2xl leading-relaxed text-[#e2e9f2]">{text}</p></div></section>
+  return <section className="bg-navy text-white"><div className={`${wrap} py-12 md:py-17`}><Link className="mb-4 inline-flex min-h-11 items-center gap-2 text-sm text-[#e2e9f2] hover:text-gold" href="/"><Icon name="left" size={16}/>Home</Link><Eyebrow light>{tag}</Eyebrow><h1 className="text-4xl leading-tight font-semibold tracking-tight md:text-[58px]">{title}</h1><p className="mt-3 max-w-2xl leading-relaxed text-[#e2e9f2]">{text}</p></div></section>
 }
-const readRoute=()=>window.location.hash.replace(/^#/,'')||'/'
-export default function App(){
-  const [route,setRoute]=useState('/')
-  useEffect(()=>{const update=()=>setRoute(readRoute());update();window.addEventListener('hashchange',update);return()=>window.removeEventListener('hashchange',update)},[])
-  const [page,query]=route.split('?')
-  const params=new URLSearchParams(query)
-  useEffect(()=>{
-    const title=nav.find(([,path])=>path===page)?.[0]??'Page not found'
-    document.title=page==='/'?'Shiv Construction | Real Estate & Construction in Deoghar':`${title??'Page not found'} | Shiv Construction`
-    window.scrollTo({top:0,behavior:'instant'})
-    if(route===readRoute()&&document.activeElement!==document.body)document.getElementById('main')?.focus({preventScroll:true})
-  },[route,page])
-  return <><a href="#main" onClick={e=>{e.preventDefault();document.getElementById('main')?.focus()}} className="sr-only z-50 bg-white px-4 py-3 focus:not-sr-only focus:fixed focus:top-2 focus:left-2">Skip to content</a><Header key={page} route={page}/><main id="main" tabIndex={-1} className="outline-none">
-    {page==='/'?<><Hero/><Featured/><About/><Cards/><Cards why/><CTA/><Contact/></>:
-      page==='/about'?<><Banner tag="About us" title="Building Trust, Creating Futures." text="Your local real estate and construction partner in Deoghar, Jharkhand."/><About full/><Cards why/><CTA/></>:
-      page==='/services'?<><Banner tag="Our services" title="Property and construction services" text="From finding the right address to building from the ground up, we help you make informed decisions."/><Cards full/><CTA/></>:
-      page==='/contact'?<><Banner tag="Get in touch" title="Contact Shiv Construction" text="Speak with our team about buying, selling, renting or building in Deoghar."/><Contact key={route} params={params}/></>:
-      <><Banner tag="Page not found" title="That page isn’t here." text="Use the navigation to get back on track."/><div className={`${wrap} py-10`}><a href="#/" className={gold}>Back to Home <Icon name="arrow" size={17}/></a></div></>}
-  </main><Footer/></>
+export function SiteShell({children}:{children:ReactNode}){
+  const route=usePathname()
+  return <><a href="#main" className="sr-only z-50 bg-white px-4 py-3 focus:not-sr-only focus:fixed focus:top-2 focus:left-2">Skip to content</a><Header route={route}/><main id="main" tabIndex={-1} className="outline-none">{children}</main><Footer/></>
+}
+export function HomePageContent(){
+  return <><Hero/><Featured/><About/><Cards/><Cards why/><CTA/><Contact propertyId={undefined} service={undefined}/></>
+}
+export function AboutPageContent(){
+  return <><Banner tag="About us" title="Building Trust, Creating Futures." text="Your local real estate and construction partner in Deoghar, Jharkhand."/><About full/><Cards why/><CTA/></>
+}
+export function ServicesPageContent(){
+  return <><Banner tag="Our services" title="Property and construction services" text="From finding the right address to building from the ground up, we help you make informed decisions."/><Cards full/><CTA/></>
+}
+export function ContactPageContent({propertyId,service}:{propertyId?:string,service?:string}){
+  return <><Banner tag="Get in touch" title="Contact Shiv Construction" text="Speak with our team about buying, selling, renting or building in Deoghar."/><Contact propertyId={propertyId} service={service}/></>
+}
+export function PropertiesPageContent(){
+  return <><Banner tag="Property listings" title="Properties in Deoghar" text="Browse sample homes and commercial spaces available through Shiv Construction."/><section className={`${wrap} ${section}`}><p className="mb-6 text-sm leading-relaxed text-muted">These sample listings are illustrative. Contact us to discuss current availability and details.</p><div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{properties.map(item=><PropertyCard key={item.id} item={item}/>)}</div><div className="mt-12"><CTA/></div></section></>
+}
+export function PropertyDetailPageContent({item}:{item:Property}){
+  return <><Banner tag="Property details" title={item.title} text={`${item.type} · ${item.location}, Deoghar`}/><section className={`${wrap} ${section}`}><Link href="/properties" className="mb-5 inline-flex min-h-11 items-center gap-2 text-sm font-semibold hover:underline"><Icon name="left" size={17}/>All Properties</Link><div className="grid items-start gap-7 lg:grid-cols-[1.6fr_1fr]"><div><Photo name={item.image} alt={`Illustration of ${item.title}`} position={item.position} className="h-70 w-full rounded-xl md:h-[470px]"/><h2 className="mt-7 text-2xl font-semibold">About this property</h2><p className="mt-3 leading-relaxed text-muted">{item.description}</p><ul className="mt-4 flex flex-wrap gap-3">{item.amenities.map((amenity)=><li key={amenity} className="rounded-md bg-mist px-3 py-2 text-sm">{amenity}</li>)}</ul></div><aside className="rounded-xl border border-line bg-mist p-6"><p className="mb-3 inline-block rounded bg-navy px-3 py-1 text-xs font-semibold text-white">Demo listing</p><p className="font-heading text-2xl font-semibold">₹{item.price} lakh</p><p className="mt-3 flex items-center gap-2 text-sm text-muted"><Icon name="pin" size={17}/>{item.location}, Deoghar</p><div className="my-4 flex flex-wrap gap-3 border-y border-line py-4 text-sm text-muted"><span>{item.type}</span><span>{item.beds}</span><span>{item.area} sq ft</span></div><p className="mb-4 text-sm leading-relaxed text-muted">This is a sample listing. Price, images and details are illustrative and do not represent a confirmed offer.</p><Link className={gold} href={`/contact?property=${item.id}`}>Enquire About This Property <Icon name="arrow" size={17}/></Link></aside></div></section></>
 }

@@ -1,12 +1,14 @@
 import type { Metadata } from "next"
 import type { ReactNode } from "react"
+import { SiteShell } from "./ShivSite"
+import { SITE_NAME, SITE_URL } from "@/lib/site"
 import "./styles.css"
 
 export const metadata: Metadata = {
-  title: "Shiv Construction | Real Estate & Construction in Deoghar",
+  metadataBase: SITE_URL,
+  title: `${SITE_NAME} | Real Estate & Construction in Deoghar`,
   description:
     "Explore Deoghar properties and connect with Shiv Construction for buying, selling, renting, or construction support.",
-  robots: { follow: false, index: false },
   icons: { icon: "/favicon.svg" },
 }
 
@@ -18,7 +20,7 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className="min-h-screen bg-white text-zinc-950 antialiased">
-        {children}
+        <SiteShell>{children}</SiteShell>
       </body>
     </html>
   )
